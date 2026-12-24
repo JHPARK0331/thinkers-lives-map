@@ -82,12 +82,16 @@
       <div class="slider-wrap">
         <input type="range" id="slider" min="0" max="1" step="1" value="0" aria-label="장면">
       </div>
+      <button type="button" class="abtn" id="btn-replay" title="이 장면 대사 다시 듣기 (R)">↺ 다시 듣기</button>
+      <button type="button" class="abtn" id="btn-sound" aria-pressed="false" title="목소리 켜기/끄기 (M)">🔇 목소리</button>
+      <button type="button" class="abtn" id="btn-music" aria-pressed="false" title="배경음악 켜기/끄기">🎵 배경음악</button>
       <select id="speed" aria-label="재생 속도">
         <option value="0.6">느리게</option>
         <option value="1" selected>보통</option>
         <option value="1.7">빠르게</option>
       </select>
     </div>
+    <div class="sc-progress-wrap" aria-hidden="true"><div class="sc-progress" id="sc-progress"></div></div>
     <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="장면"></div>
   </div>
 
@@ -111,6 +115,8 @@
 <script src="data/lives-1.js"></script>
 <script src="data/lives-2.js"></script>
 <script src="data/disputes.js"></script>
+<script src="data/audio-manifest.js"></script>
+<script src="audio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -412,3 +412,20 @@ body.atlas-on > main.wrap { max-width: none; margin: 0; padding: 0; display: blo
 
 /* 논박 장면에서 주장만 바뀔 때에는 등장 움직임을 생략한다. */
 #overlay .still .e-pop, #overlay .still .e-l, #overlay .still .e-r, #overlay .still .e-drop, #overlay .still .e-fade { animation: none; }
+
+/* ── 목소리·배경음악·클로즈업 (2026-12-24 추가) ── */
+.abtn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.sc-progress-wrap { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.sc-progress { height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+.say-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; padding: 0.02rem 0.42rem; margin-right: 0.45rem; border-radius: 999px; vertical-align: 0.14em; background: rgb(0 0 0 / 0.14); color: inherit; white-space: nowrap; }
+.say.made .say-badge { background: var(--accent-soft); color: var(--accent); }
+.nar-badge { background: var(--accent-soft); color: var(--accent); }
+/* 말하는 사람 강조: 주변 인물은 옅게, 화자는 또렷하게 */
+#g-scene.speaking .person { filter: saturate(0.5) brightness(1.05); transition: filter 0.7s ease; }
+#g-scene.speaking.spk0 .person.p0, #g-scene.speaking.spk1 .person.p1,
+#g-scene.speaking.spk2 .person.p2, #g-scene.speaking.spk3 .person.p3,
+#g-scene.speaking.spk4 .person.p4 { filter: drop-shadow(0 0 3px rgb(35 97 79 / 0.45)); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-progress { transition: none; }
+  #g-scene.speaking .person { transition: none; }
+}

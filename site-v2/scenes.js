@@ -180,7 +180,7 @@
     const h = t.h || { x: 0 };
     if (!noHero) {
       mid += person({ x: h.x, y: h.y || 0, look: hl, pose: sc.pose || h.pose, flip: sc.flip ? !h.flip : h.flip, child: sc.kid || h.child,
-        hold: sc.hold || h.hold, label: T.n, cls: 'e-l', delay: next(), seat: sc.seat != null ? sc.seat : h.seat });
+        hold: sc.hold || h.hold, label: T.n, cls: 'e-l person p0', delay: next(), seat: sc.seat != null ? sc.seat : h.seat });
     }
     const cposes = [].concat(sc.cpose || []), cholds = [].concat(sc.chold || []);
     // 누운 사람은 머리가 왼쪽에 있으므로 말풍선도 머리 쪽으로 옮긴다.
@@ -192,7 +192,7 @@
       const r = castOf(T, spec, LIVES);
       hs.push(topOf(cposes[i] || c.pose, r.child || r.look.child, c.y));
       mid += person({ x: c.x, y: c.y || 0, look: r.look, pose: cposes[i] || c.pose, flip: c.flip, child: r.child, hold: cholds[i] || r.hold || c.hold,
-        label: r.label, cls: c.flip ? 'e-r' : 'e-l', delay: next(), seat: c.seat });
+        label: r.label, cls: (c.flip ? 'e-r' : 'e-l') + ' person p' + (i + 1), delay: next(), seat: c.seat });
     });
 
     const hx = noHero ? 0 : h.x, cx = t.c && t.c[0] ? t.c[0].x : 30;

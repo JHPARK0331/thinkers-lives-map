@@ -70,7 +70,7 @@
   const S = {
     W: 0, H: 0, dpr: 1, view: { cx: LAND.W / 2, cy: LAND.H / 2, s: 0.05 }, flyId: 0,
     T: null, key: '', i: null, upto: 0, zs: 0.4, tok: 0, timer: 0, playing: false, speed: 1,
-    sceneOn: false, moving: null, xs: [0]
+    sceneOn: false, moving: null, xs: [0], sound: false, music: false, focusK: 1, focusId: 0, sayX: 0, sayY: 62
   };
   const stage = $('#stage'), base = $('#base'), overlay = $('#overlay');
   const ctx = base.getContext('2d');
@@ -237,23 +237,25 @@
     gTrail.innerHTML = h;
     // 장면과 그 위의 제목, 말풍선
     if (S.sceneOn && gScene.firstChild) {
-      const a = scr(here), k = sceneK();
-      gScene.firstChild.setAttribute('transform', 'translate(' + r1(a[0]) + ',' + r1(a[1]) + ') scale(' + k + ')');
-      let capY = a[1] - 86 * k;
+      const a = scr(here), k0 = sceneK(), f = S.focusK || 1, k = k0 * f;
+      // 클로즈업: 말하는 사람을 화면 자리 그대로 두고 장면 전체를 키운다.
+      const ox = a[0] - S.sayX * k0 * (f - 1) * 0.85, oy = a[1] + 26 * k0 * (f - 1) * 0.55;
+      gScene.firstChild.setAttribute('transform', 'translate(' + r1(ox) + ',' + r1(oy) + ') scale(' + k + ')');
+      let capY = oy - 86 * k;
       if (!say.hidden) {
-        const sy = a[1] - S.sayY * k;
-        const sx = a[0] + S.sayX * k, hw = say.offsetWidth / 2;
+        const sy = oy - S.sayY * k;
+        const sx = ox + S.sayX * k, hw = say.offsetWidth / 2;
         const left = clamp(sx, hw + 6, Math.max(hw + 6, S.W - hw - 6));
         say.style.left = left + 'px';
         say.style.setProperty('--tail', clamp(sx - left, 14 - hw, hw - 14) + 'px');
         say.style.top = sy + 'px';
         capY = Math.min(capY, sy - say.offsetHeight - 16);
       }
-      cap.style.left = clamp(a[0], 110, Math.max(110, S.W - 110)) + 'px';
+      cap.style.left = clamp(ox, 110, Math.max(110, S.W - 110)) + 'px';
       cap.style.top = Math.max(capY, cap.offsetHeight + 6) + 'px';
       if (!nar.hidden) {
-        nar.style.left = clamp(a[0], 130, Math.max(130, S.W - 130)) + 'px';
-        nar.style.top = (a[1] + 15 * k) + 'px';
+        nar.style.left = clamp(ox, 130, Math.max(130, S.W - 130)) + 'px';
+        nar.style.top = (oy + 15 * k) + 'px';
       }
     }
   }
@@ -262,6 +264,7 @@
   /* ── 장면 보이기와 감추기 ── */
   function hideScene() {
     S.sceneOn = false;
+    S.focusK = 1; S.focusId++;
     gScene.innerHTML = '';
     cap.hidden = true;
     say.hidden = true;
@@ -291,25 +294,55 @@
     replay(cap);
     // 말풍선: say는 기록에 전하는 말, talk는 상황을 알리려고 지어낸 대사이다. 말하는 사람의 머리 위에 띄운다.
     const line = sc.say || sc.talk;
+    const w = spk(T, sc);
+    S.sayX = r.xs[w] || 0;
+    S.sayY = r.hs[w] || 62;
+    gScene.setAttribute('class', 'speaking spk' + w);
     if (line) {
-      const w = spk(T, sc);
-      say.textContent = line;
+      const badge = T.isDispute ? '풀어쓴 주장' : sc.say ? '기록된 말' : '지어낸 대사';
+      say.innerHTML = '<span class="say-badge">' + badge + '</span>' + esc(line);
       say.className = 'say' + (sc.say ? '' : ' made');
-      S.sayX = r.xs[w] || 0;
-      S.sayY = r.hs[w] || 62;
       say.hidden = false;
       replay(say);
     }
     // 설명 줄: 대사로 풀기 어려운 장면은 말풍선 없이 장면 아래에 한 줄로 설명한다.
     if (sc.nar) {
-      nar.textContent = sc.nar;
+      nar.innerHTML = '<span class="say-badge nar-badge">해설</span>' + esc(sc.nar);
       nar.hidden = false;
       replay(nar);
     }
     drawOverlay();
+    // 장면이 자리 잡은 뒤 말하는 사람 쪽으로 천천히 다가간다. 죽음·상실 장면은 덜 다가간다.
+    const dark = !!DARK_KIND[sc.k];
+    const target = reduced() ? 1 : dark ? 1.13 : sc.nar ? 1.17 : (S.W < 560 ? 1.19 : 1.3);
+    animateFocus(target);
+    if (window.SND) SND.setScene(T.era, dark || sc.k === 'death');
   }
-
-  /* 이동하는 모습을 a에서 b까지 움직인다. */
+  function animateFocus(to) {
+    const id = ++S.focusId, from = S.focusK || 1, t0 = performance.now(), ms = 1100;
+    if (reduced() || Math.abs(to - from) < 0.01) { S.focusK = to; drawOverlay(); return; }
+    const step = now => {
+      if (id !== S.focusId) return;
+      let k = clamp((now - t0) / ms, 0, 1);
+      k = 1 - Math.pow(1 - k, 3);
+      S.focusK = from + (to - from) * k;
+      drawOverlay();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  /* 장면 음성의 열쇠: 생애는 사상가-장면번호, 논박은 dispute-논박id-주장번호 */
+  const sceneKey = () => S.T.isDispute ? 'dispute-' + S.T.D.id + '-' + (S.i + 1) : S.T.id + '-' + (S.i + 1);
+  const voiceRate = () => S.speed < 1 ? 0.86 : S.speed > 1 ? 1.18 : 1;
+  function playSceneVoice() {
+    if (!S.sound || !window.SND || !S.T || S.i == null) return 0;
+    const sc = S.T.sc[S.i];
+    if (sc.say) SND.chime();
+    const key = sceneKey();
+    SND.playVoice(key, { rate: voiceRate() });
+    if (S.i + 1 < S.T.sc.length) SND.preload(S.T.isDispute ? 'dispute-' + S.T.D.id + '-' + (S.i + 2) : S.T.id + '-' + (S.i + 2));
+    return SND.dur(key) / voiceRate();
+  }
   function moveAlong(a, b, mode, look, tok) {
     return new Promise(res => {
       const p0 = scr(a), p1 = scr(b);
@@ -368,11 +401,17 @@
     }
     if (tok !== S.tok) return;
     showScene();
+    const voiceSec = playSceneVoice();
     if (S.playing) {
+      // 음성이 있으면 음성 길이 + 여운, 없으면 설명문을 읽을 시간만큼 머문다.
+      const dark = !!DARK_KIND[sc.k];
+      const hold = voiceSec
+        ? voiceSec * 1000 + (dark ? 2600 : 1500)
+        : clamp(3600 + sc.d.length * 38, 4500, 9000) / S.speed + (dark ? 1200 : 0);
       S.timer = setTimeout(() => {
         if (tok !== S.tok) return;
         if (S.i >= T.sc.length - 1) stop(); else go(S.i + 1, { anim: true });
-      }, (4600 + (sc.d.length + (sc.say || sc.talk || sc.nar || '').length) * 40) / S.speed);
+      }, hold);
     }
   }
   function play() {
@@ -383,6 +422,7 @@
   function stop() {
     S.playing = false;
     clearTimeout(S.timer);
+    if (window.SND) SND.stopVoice();
     updPlay();
   }
   function step(dir) {
@@ -466,6 +506,7 @@
     yb.classList.toggle('long', sc.yt.length > 8);
     $('#year-sub').textContent = [sc.age, P.n].filter(Boolean).join(' · ');
     slider.value = i;
+    const pb = $('#sc-progress'); if (pb) pb.style.width = ((i + 1) / n * 100) + '%';
     document.querySelectorAll('#sc-tabs .sc-tab').forEach((b, j) => { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.classList.toggle('done', j < i); });
     document.querySelectorAll('#p-list .step').forEach((b, j) => { b.classList.toggle('cur', j === i); b.classList.toggle('done', j < i); });
     $('#btn-prev').disabled = i === 0;
@@ -517,9 +558,10 @@
       '<p>장면의 내용은 출간 예정 도서 『통합사회, 사람부터 읽습니다』(가제)의 원고와 2022 개정 교육과정 교과서를 바탕으로 썼습니다. 원고에 없는 연도와 지명은 널리 알려진 전기 사실로 보충했고, 장면마다 근거를 표시했습니다.</p>' +
       '<p>석가모니와 노자처럼 기록이 분명하지 않은 인물은 전해지는 이야기를 따랐습니다. 논박 장면 가운데 가상의 대결은 두 사상가의 책에 담긴 주장을 마주 세운 것이며, 실제로 만나서 나눈 대화가 아닙니다.</p>' +
       '<p>장면의 말풍선 가운데 노란 말풍선은 책이나 기록에 전하는 말을 옮긴 것이고, 흰 말풍선은 어떤 상황인지 알 수 있도록 지어낸 대사입니다. 흰 말풍선의 말은 그 인물이 실제로 한 말이 아닙니다.</p>' +
+      '<p>소리를 켜면 장면마다 목소리와 잔잔한 배경음악이 나옵니다. 목소리는 시대와 인물의 성격, 나이와 성별을 반영해 연출한 음성이며, 실존 인물의 실제 목소리를 재현한 것이 아닙니다. 기록에 전하는 말 앞에는 짧은 신호음이 울리고, 설명 줄은 해설자 목소리로 읽습니다. 논박 장면의 목소리는 주장을 간추린 말이며, 자세한 내용은 오른쪽 설명에 있습니다.</p>' +
       '<p>지도 위의 이동선은 두 장소를 직선으로 이은 것이어서 실제로 지나간 길과 다릅니다. 인물의 생김새와 옷차림은 시대를 짐작할 수 있도록 단순하게 그렸습니다.</p>' +
       '<h2>사용법</h2>' +
-      '<p>▶ 재생을 누르면 장면이 차례로 넘어갑니다. ← → 키로 장면을 옮기고 스페이스 바로 재생과 멈춤을 바꿉니다. 지도는 끌어서 옮기고 휠로 확대할 수 있습니다.</p>' +
+      '<p>▶ 재생을 누르면 장면이 차례로 넘어갑니다. ← → 키로 장면을 옮기고 스페이스 바로 재생과 멈춤을 바꿉니다. 지도는 끌어서 옮기고 휠로 확대할 수 있습니다. 목소리와 배경음악은 아래 버튼으로 각각 켜고 끌 수 있고, 대사 다시 듣기는 R 키, 소리 끄기는 M 키입니다.</p>' +
       '<p><a href="#lab">그림 확인용 화면</a></p>';
   }
 
@@ -588,10 +630,12 @@
     renderMore();
     renderList();
     resize();
+    if (S.music && window.SND) SND.startBgm();
     go(clamp(n - 1, 0, S.T.sc.length - 1), { anim: false });
   }
   function closeStory(showLab) {
     stop();
+    if (window.SND) SND.stopBgm();
     S.tok++;
     S.flyId++;
     S.T = null;
@@ -670,6 +714,25 @@
   $('#zoom-fit').addEventListener('click', () => { if (S.T && S.i != null) flyTo(sceneView(S.T.places[S.T.sc[S.i].at]), 500); });
 
   $('#btn-play').addEventListener('click', () => { if (S.playing) stop(); else play(); });
+  const updSound = () => {
+    const b = $('#btn-sound'), m = $('#btn-music');
+    if (b) { b.textContent = S.sound ? '🔊 목소리 켬' : '🔇 목소리'; b.setAttribute('aria-pressed', S.sound ? 'true' : 'false'); b.classList.toggle('on', S.sound); }
+    if (m) { m.textContent = S.music ? '🎵 음악 켬' : '🎵 배경음악'; m.setAttribute('aria-pressed', S.music ? 'true' : 'false'); m.classList.toggle('on', S.music); }
+  };
+  const toggleSound = () => {
+    S.sound = !S.sound; updSound();
+    if (S.sound) playSceneVoice(); else if (window.SND) SND.stopVoice();
+  };
+  const toggleMusic = () => {
+    S.music = !S.music; updSound();
+    if (!window.SND) return;
+    if (S.music) { if (S.T && S.i != null) SND.setScene(S.T.era, !!DARK_KIND[S.T.sc[S.i].k]); SND.startBgm(); }
+    else SND.stopBgm();
+  };
+  $('#btn-sound').addEventListener('click', toggleSound);
+  $('#btn-music').addEventListener('click', toggleMusic);
+  $('#btn-replay').addEventListener('click', () => { if (!S.sound) { S.sound = true; updSound(); } playSceneVoice(); });
+  updSound();
   $('#btn-first').addEventListener('click', () => { stop(); go(0, { anim: false }); });
   $('#btn-prev').addEventListener('click', () => step(-1));
   $('#btn-next').addEventListener('click', () => step(1));
@@ -687,6 +750,8 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (e.key === 'Home') { e.preventDefault(); stop(); go(0, { anim: false }); }
+    else if (e.key === 'r' || e.key === 'R') { if (!S.sound) { S.sound = true; updSound(); } playSceneVoice(); }
+    else if (e.key === 'm' || e.key === 'M') toggleSound();
     else if (e.key === '+' || e.key === '=') zoomAt(1.5, null, null, 200);
     else if (e.key === '-') zoomAt(1 / 1.5, null, null, 200);
   });
