@@ -3,7 +3,7 @@
    좌표: 장면의 땅 가운데가 원점, 가로 약 ±90, 세로 -80(하늘)~8(땅). */
 (function () {
   'use strict';
-  const { person, prop, mover, at, an, esc } = window.FIG;
+  const { person, prop, mover, at, an, esc, label } = window.FIG;
   const WOOD = '#a07c55', DWOOD = '#6e5238', STONE2 = '#b8b2a3', INK = '#2b302d';
 
   /* ── 시대별 기본 차림 ── */
@@ -96,7 +96,7 @@
     const a = String(spec).split(':');
     const v = a.slice(1).join(':');
     if (!v || (a[0] !== 'book' && a[0] !== 'slips')) return '';
-    return at(x, y + 8.6, `<text class="fl" text-anchor="middle">${esc(a[0] === 'book' ? '『' + v + '』' : v)}</text>`, 1, 'e-fade', delay + 0.3);
+    return { x, y, t: a[0] === 'book' ? '『' + v + '』' : v, d: delay + 0.3 };
   };
 
   const dashes = () => `<g class="scroll">${[-112, -96, -80, -64, -48, -32, -16, 0, 16, 32, 48, 64, 80, 96, 112].map(x => `<path d="M${x},5 h8" stroke="#a79c86" stroke-width="1.6" stroke-linecap="round"/>`).join('')}</g>`;
@@ -150,6 +150,23 @@
   /* 말풍선 꼬리가 닿을 높이. 서 있는 어른의 머리 위가 62이고, 아이와 앉은 사람, 누운 사람은 그보다 낮다. */
   const topOf = (pose, kid, y) => (pose === 'lie' ? 26 : kid ? 42 : pose === 'med' ? 47 : pose === 'sit' || pose === 'desk' ? 53 : 62) - (y || 0);
 
+  /* 이름표가 서로 겹치거나 장면 밖으로 나가지 않게 자리를 잡는다. 겹치면 아래 줄로 내린다. */
+  function layoutLabels(items) {
+    const wOf = t => [...t].reduce((a, ch) => a + (/[\s0-9]/.test(ch) ? 3.6 : /[『』·,]/.test(ch) ? 3.4 : 6.4), 0);
+    const placed = [];
+    return items.map(it => {
+      const w = wOf(it.t);
+      let x = Math.max(-96 + w / 2, Math.min(96 - w / 2, it.x)), y = it.y;
+      for (let row = 0; row < 3; row++) {
+        const hit = placed.some(p => Math.abs(p.y - y) < 7 && Math.abs(p.x - x) < (p.w + w) / 2 + 1);
+        if (!hit) break;
+        y += 7.6;
+      }
+      placed.push({ x, y, w });
+      return label(x, y, it.t, it.d);
+    }).join('');
+  }
+
   /* 장면 하나를 조립한다. 돌려주는 값: { svg, hx(주인공 가로 자리), cx(첫 조연 가로 자리),
      xs(주인공과 조연들의 가로 자리), hs(주인공과 조연들의 말풍선 높이) } */
   function build(sc, T, LIVES) {
@@ -157,7 +174,7 @@
     const hl = lookOf(T, sc.as);
     let d = 0.1;
     const next = () => (d = Math.round((d + 0.13) * 100) / 100);
-    let back = '', mid = '', front = '', sky = '';
+    let back = '', mid = '', front = '', sky = ''; const labels = [];
 
     const bgs = [].concat(sc.bg || t.dbg || []);
     bgs.forEach((name, i) => {
@@ -172,15 +189,18 @@
       if (!spec) return;
       const slot = (t.p || [])[i] || { x: (i % 2 ? 1 : -1) * (66 + i * 5) };
       const dl = next();
-      const g = at(slot.x, slot.y || 0, propOf(spec), slot.s || 1, 'e-pop', dl) + propLabel(spec, slot.x, slot.y || 0, dl);
+      const g = at(slot.x, slot.y || 0, propOf(spec), slot.s || 1, 'e-pop', dl);
+      const pl = propLabel(spec, slot.x, slot.y || 0, dl); if (pl) labels.push(pl);
       if (slot.b) back += g; else front += g;
     });
 
     const noHero = t.nohero || sc.nohero;
     const h = t.h || { x: 0 };
     if (!noHero) {
+      const hd = next();
       mid += person({ x: h.x, y: h.y || 0, look: hl, pose: sc.pose || h.pose, flip: sc.flip ? !h.flip : h.flip, child: sc.kid || h.child,
-        hold: sc.hold || h.hold, label: T.n, cls: 'e-l person p0', delay: next(), seat: sc.seat != null ? sc.seat : h.seat });
+        hold: sc.hold || h.hold, label: T.n, noLabel: 1, cls: 'e-l person p0', delay: hd, seat: sc.seat != null ? sc.seat : h.seat });
+      labels.push({ x: h.x, y: h.y || 0, t: T.n, d: hd + 0.3 });
     }
     const cposes = [].concat(sc.cpose || []), cholds = [].concat(sc.chold || []);
     // 누운 사람은 머리가 왼쪽에 있으므로 말풍선도 머리 쪽으로 옮긴다.
@@ -191,8 +211,10 @@
       xs.push(c.x);
       const r = castOf(T, spec, LIVES);
       hs.push(topOf(cposes[i] || c.pose, r.child || r.look.child, c.y));
+      const cd = next();
       mid += person({ x: c.x, y: c.y || 0, look: r.look, pose: cposes[i] || c.pose, flip: c.flip, child: r.child, hold: cholds[i] || r.hold || c.hold,
-        label: r.label, cls: (c.flip ? 'e-r' : 'e-l') + ' person p' + (i + 1), delay: next(), seat: c.seat });
+        label: r.label, noLabel: 1, cls: (c.flip ? 'e-r' : 'e-l') + ' person p' + (i + 1), delay: cd, seat: c.seat });
+      if (r.label) labels.push({ x: c.x, y: c.y || 0, t: r.label, d: cd + 0.3 });
     });
 
     const hx = noHero ? 0 : h.x, cx = t.c && t.c[0] ? t.c[0].x : 30;
@@ -205,7 +227,7 @@
     });
 
     const ground = `<ellipse class="spot${sc.night ? ' night' : ''}" cx="0" cy="-34" rx="130" ry="78"/><ellipse class="ground" cx="0" cy="3" rx="106" ry="8.5"/>`;
-    return { svg: ground + back + mid + (own.front || '') + front + sky, hx, cx, xs, hs };
+    return { svg: ground + back + mid + (own.front || '') + front + sky + '<g class="labels">' + layoutLabels(labels) + '</g>', hx, cx, xs, hs };
   }
 
   /* 자료에 cast가 없을 때 그 장면 틀이 세우는 사람들 */

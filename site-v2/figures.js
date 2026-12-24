@@ -147,9 +147,13 @@
     else fig = arm(-5.6, ang[1], bCls) + lower + upG + arm(5.6, ang[0], fCls, item);
     if (lie) fig = `<g transform="translate(21,-5) rotate(-90)">${fig}</g>`;
     const inner = `<g transform="scale(${o.flip ? -1 : 1},1)"><g class="fig${walk ? ' w-bob' : ''}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round">${fig}</g></g>`;
-    const lab = o.label ? at(o.x || 0, (o.y || 0) + 8.6, `<text class="fl" text-anchor="middle">${esc(o.label)}</text>`, 1, 'e-fade', (o.delay || 0) + 0.3) : '';
+    const lab = o.label && !o.noLabel ? label(o.x || 0, o.y || 0, o.label, (o.delay || 0) + 0.3) : '';
     return at(o.x || 0, o.y || 0, inner, sc, o.cls, o.delay) + lab;
   }
+
+  /* 발밑 이름표. 장면에서는 그림에 가려지지 않도록 맨 위 층에 따로 그린다. */
+  const label = (x, y, text, delay) =>
+    at(x, y + 8.6, `<text class="fl" text-anchor="middle">${esc(text)}</text>`, 1, 'e-fade', delay || 0);
 
   /* 여러 사람의 머리와 어깨 (배심원, 의원, 조문객, 따르는 사람들) */
   function crowd(n, cols, pal) {
@@ -297,5 +301,5 @@
     return `<g stroke="${INK}" stroke-width=".7" stroke-linejoin="round">${fn(o)}</g>`;
   }
 
-  window.FIG = { person, prop, mover, crowd, at, an, esc, items: Object.keys(ITEM), props: Object.keys(P) };
+  window.FIG = { person, prop, mover, crowd, at, an, esc, label, items: Object.keys(ITEM), props: Object.keys(P) };
 })();

@@ -70,7 +70,7 @@
   const S = {
     W: 0, H: 0, dpr: 1, view: { cx: LAND.W / 2, cy: LAND.H / 2, s: 0.05 }, flyId: 0,
     T: null, key: '', i: null, upto: 0, zs: 0.4, tok: 0, timer: 0, playing: false, speed: 1,
-    sceneOn: false, moving: null, xs: [0], sound: false, music: false, focusK: 1, focusId: 0, sayX: 0, sayY: 62
+    sceneOn: false, moving: null, xs: [0], sound: true, voiceGen: 0, focusK: 1, focusId: 0, sayX: 0, sayY: 62
   };
   const stage = $('#stage'), base = $('#base'), overlay = $('#overlay');
   const ctx = base.getContext('2d');
@@ -239,7 +239,7 @@
     if (S.sceneOn && gScene.firstChild) {
       const a = scr(here), k0 = sceneK(), f = S.focusK || 1, k = k0 * f;
       // 클로즈업: 말하는 사람을 화면 자리 그대로 두고 장면 전체를 키운다.
-      const ox = a[0] - S.sayX * k0 * (f - 1) * 0.85, oy = a[1] + 26 * k0 * (f - 1) * 0.55;
+      const ox = a[0] - (S.focusX || 0) * k0 * (f - 1) * 0.85, oy = a[1] + 26 * k0 * (f - 1) * 0.55;
       gScene.firstChild.setAttribute('transform', 'translate(' + r1(ox) + ',' + r1(oy) + ') scale(' + k + ')');
       let capY = oy - 86 * k;
       if (!say.hidden) {
@@ -292,29 +292,32 @@
     else cap.innerHTML = '<b>' + esc(sc.t) + '</b><span>' + esc(sc.yt + ' · ' + P.n) + '</span>';
     cap.hidden = false;
     replay(cap);
-    // 말풍선: say는 기록에 전하는 말, talk는 상황을 알리려고 지어낸 대사이다. 말하는 사람의 머리 위에 띄운다.
-    const line = sc.say || sc.talk;
+    // 말풍선: 생애 장면은 기록에 전하는 말(say)만, 논박 장면은 풀어쓴 주장을 띄운다.
+    const line = T.isDispute ? sc.talk : sc.say;
     const w = spk(T, sc);
     S.sayX = r.xs[w] || 0;
     S.sayY = r.hs[w] || 62;
-    gScene.setAttribute('class', 'speaking spk' + w);
+    // 클로즈업과 강조는 해설이 가리키는 주인공(논박은 주장하는 사람)을 향한다.
+    S.focusX = T.isDispute ? S.sayX : (r.xs[0] || 0);
+    gScene.setAttribute('class', 'speaking spk' + (T.isDispute ? w : 0));
     if (line) {
-      const badge = T.isDispute ? '풀어쓴 주장' : sc.say ? '기록된 말' : '지어낸 대사';
+      const badge = T.isDispute ? '풀어쓴 주장' : '기록된 말';
       say.innerHTML = '<span class="say-badge">' + badge + '</span>' + esc(line);
-      say.className = 'say' + (sc.say ? '' : ' made');
+      say.className = 'say' + (T.isDispute ? ' made' : '');
       say.hidden = false;
       replay(say);
     }
-    // 설명 줄: 대사로 풀기 어려운 장면은 말풍선 없이 장면 아래에 한 줄로 설명한다.
-    if (sc.nar) {
-      nar.innerHTML = '<span class="say-badge nar-badge">해설</span>' + esc(sc.nar);
+    // 해설 자막: 도슨트 해설을 장면 아래 고정 띠에 띄운다. 논박 첫 주장에는 도입 해설을 함께 보인다.
+    const guide = T.isDispute ? (S.i === 0 ? T.D.guide : '') : sc.guide;
+    if (guide) {
+      nar.innerHTML = '<span class="say-badge nar-badge">해설</span>' + esc(guide);
       nar.hidden = false;
       replay(nar);
     }
     drawOverlay();
     // 장면이 자리 잡은 뒤 말하는 사람 쪽으로 천천히 다가간다. 죽음·상실 장면은 덜 다가간다.
     const dark = !!DARK_KIND[sc.k];
-    const target = reduced() ? 1 : dark ? 1.13 : sc.nar ? 1.17 : (S.W < 560 ? 1.19 : 1.3);
+    const target = reduced() ? 1 : dark ? 1.1 : (S.W < 560 ? 1.14 : 1.2);
     animateFocus(target);
     if (window.SND) SND.setScene(T.era, dark || sc.k === 'death');
   }
@@ -333,15 +336,36 @@
   }
   /* 장면 음성의 열쇠: 생애는 사상가-장면번호, 논박은 dispute-논박id-주장번호 */
   const sceneKey = () => S.T.isDispute ? 'dispute-' + S.T.D.id + '-' + (S.i + 1) : S.T.id + '-' + (S.i + 1);
-  const voiceRate = () => S.speed < 1 ? 0.86 : S.speed > 1 ? 1.18 : 1;
+  const voiceRate = () => S.speed;
   function playSceneVoice() {
-    if (!S.sound || !window.SND || !S.T || S.i == null) return 0;
-    const sc = S.T.sc[S.i];
-    if (sc.say) SND.chime();
-    const key = sceneKey();
-    SND.playVoice(key, { rate: voiceRate() });
+    if (!S.sound || !window.SND || !S.T || S.i == null) return null;
+    const sc = S.T.sc[S.i], rate = voiceRate();
+    // 해설을 먼저 읽고, 기록에 전하는 말이 있으면 짧은 침묵 뒤에 이어 읽는다.
+    const keys = [];
+    if (S.T.isDispute && S.i === 0) keys.push('dispute-' + S.T.D.id + '-0');
+    keys.push(sceneKey());
+    if (!S.T.isDispute && sc.say) keys.push(S.T.id + '-' + (S.i + 1) + 'q');
+    const gen = ++S.voiceGen;
+    const done = SND.playSequence(keys, { rate, gap: 0.7 }).then(() => gen);
     if (S.i + 1 < S.T.sc.length) SND.preload(S.T.isDispute ? 'dispute-' + S.T.D.id + '-' + (S.i + 2) : S.T.id + '-' + (S.i + 2));
-    return SND.dur(key) / voiceRate();
+    return done;
+  }
+  /* 다음 장면으로 넘어가는 예약: 음성이 실제로 끝난 뒤 여운을 두고 넘어간다.
+     음성 파일이 늦게 실려도 해설이 중간에 끊기지 않는다. */
+  function scheduleNext(tok, voiceDone, tailMs) {
+    clearTimeout(S.timer);
+    const T = S.T;
+    const advance = () => {
+      if (tok !== S.tok || !S.playing) return;
+      if (S.i >= T.sc.length - 1) stop();
+      else go(S.i + 1, { anim: true });
+    };
+    if (voiceDone) voiceDone.then(gen => {
+      // 배속 변경·다시 듣기로 음성을 다시 시작한 경우, 옛 음성의 종료 신호는 무시한다.
+      if (tok !== S.tok || !S.playing || gen !== S.voiceGen) return;
+      S.timer = setTimeout(advance, tailMs);
+    });
+    else S.timer = setTimeout(advance, tailMs);
   }
   function moveAlong(a, b, mode, look, tok) {
     return new Promise(res => {
@@ -401,17 +425,13 @@
     }
     if (tok !== S.tok) return;
     showScene();
-    const voiceSec = playSceneVoice();
+    // 기본은 멈춘 상태이다. 재생 중일 때만 해설 음성이 나온다.
+    const voiceDone = S.playing ? playSceneVoice() : null;
     if (S.playing) {
-      // 음성이 있으면 음성 길이 + 여운, 없으면 설명문을 읽을 시간만큼 머문다.
       const dark = !!DARK_KIND[sc.k];
-      const hold = voiceSec
-        ? voiceSec * 1000 + (dark ? 2600 : 1500)
-        : clamp(3600 + sc.d.length * 38, 4500, 9000) / S.speed + (dark ? 1200 : 0);
-      S.timer = setTimeout(() => {
-        if (tok !== S.tok) return;
-        if (S.i >= T.sc.length - 1) stop(); else go(S.i + 1, { anim: true });
-      }, hold);
+      if (voiceDone) scheduleNext(tok, voiceDone, dark ? 2800 : 1800);
+      else scheduleNext(tok, null,
+        clamp(2500 + ((sc.guide || T.D.guide || '').length + (sc.say || sc.talk || '').length) * 95, 6000, 16000) / S.speed + (dark ? 1500 : 0));
     }
   }
   function play() {
@@ -451,7 +471,8 @@
     if (T.isDispute) {
       const D = T.D;
       $('#p-who').innerHTML = '<p class="p-label">논박 장면 · ' + esc(DKIND[D.kind]) + '</p><h2>' + esc(D.t) + '</h2>' +
-        '<p class="card-tag"><span>' + esc(D.names.join(' × ')) + '</span></p><p class="p-text">' + esc(D.q) + '</p>';
+        '<p class="card-tag"><span>' + esc(D.names.join(' × ')) + '</span></p>' +
+        '<p class="small muted">주장 ' + D.rounds.length + '개 · 전체 재생 ' + disputeRuntime(D) + ' (1.0배속)</p><p class="p-text">' + esc(D.q) + '</p>';
       $('#map-kicker').textContent = '논박 장면 · ' + D.names.join(' × ');
       $('#map-title').textContent = D.t;
       document.title = D.t + ' · ' + BASE_TITLE;
@@ -461,6 +482,7 @@
     $('#p-who').innerHTML = '<p class="p-label">' + T.part + '부 ' + esc(PARTS[T.part]) + ' · ' + T.no + ' / ' + ORDER.length + '</p>' +
       '<div class="who">' + face(T) + '<h2>' + esc(T.n) + '</h2><p class="who-o">' + esc([f.o, lifeText(f)].filter(Boolean).join(' · ')) + '</p></div>' +
       '<p class="card-tag"><span>' + esc(T.sub) + '</span></p>' +
+      '<p class="small muted">장면 ' + T.sc.length + '개 · 전체 재생 ' + lifeRuntime(T.id) + ' (1.0배속)</p>' +
       (f.k && f.k.length ? '<div class="chips">' + f.k.map(k => '<span class="tag">' + esc(k) + '</span>').join('') + '</div>' : '') +
       (f.w && f.w.length ? '<p class="small muted">주요 저서: ' + esc(f.w.join(', ')) + '</p>' : '');
     $('#map-kicker').textContent = '사상가의 생애 · ' + T.no + ' / ' + ORDER.length;
@@ -492,15 +514,15 @@
   function renderList() {
     const T = S.T;
     $('#p-list').innerHTML = '<p class="p-label">' + (T.isDispute ? '주장의 차례' : '장면 목록') + '</p><ol class="steps">' + T.sc.map((sc, j) =>
-      '<li><button type="button" class="step" data-go="' + j + '"><span class="st-name">' + esc(T.isDispute ? T.D.names[sc.who] + ': ' + sc.t : sc.t) + '</span>' +
+      '<li><button type="button" class="step" data-go="' + j + '"><span class="st-name">' + (T.isDispute ? '주장' : '장면') + (j + 1) + ' · ' + esc(T.isDispute ? T.D.names[sc.who] + ': ' + sc.t : sc.t) + '</span>' +
       (T.isDispute ? '' : '<span class="st-yt">' + esc(sc.yt) + '</span>') + '</button></li>').join('') + '</ol>';
-    $('#sc-tabs').innerHTML = T.sc.map((sc, j) => '<button type="button" class="sc-tab" role="tab" data-go="' + j + '" title="' + esc(sc.t) + '">' + (j + 1) + '</button>').join('');
+    $('#sc-tabs').innerHTML = T.sc.map((sc, j) => '<button type="button" class="sc-tab" role="tab" data-go="' + j + '" title="' + esc(sc.t) + '">' + (T.isDispute ? '주장' : '장면') + (j + 1) + '</button>').join('');
     slider.max = T.sc.length - 1;
   }
   /* 장면이 바뀔 때마다 고치는 부분: 연도 카드, 조작부, 패널의 현재 장면 */
   function renderStatus() {
     const T = S.T, i = S.i, sc = T.sc[i], P = T.places[sc.at], n = T.sc.length;
-    $('#sc-idx').textContent = (T.isDispute ? '주장 ' : '장면 ') + (i + 1) + ' / ' + n;
+    $('#sc-idx').textContent = (T.isDispute ? '주장' : '장면') + (i + 1) + ' / ' + n;
     const yb = $('#year-big');
     yb.textContent = sc.yt;
     yb.classList.toggle('long', sc.yt.length > 8);
@@ -514,22 +536,42 @@
     updPlay();
     let h;
     if (T.isDispute) {
-      h = '<div class="row"><span class="tag">' + esc(T.D.names[sc.who]) + '의 주장</span><span class="sc-meta mono">' + (i + 1) + ' / ' + n + '</span></div>' +
+      h = '<div class="row"><span class="tag">' + esc(T.D.names[sc.who]) + '의 주장</span><span class="sc-meta mono">주장' + (i + 1) + ' / ' + n + '</span></div>' +
         '<h3>' + esc(sc.t) + '</h3><p class="p-text">' + esc(sc.d) + '</p>';
     } else {
       const D = sc.dispute && DBY[sc.dispute];
       const sn = sc.by ? spkName(T, sc) : '';
       const who = sn ? ' · ' + esc(sn) : '';
-      h = '<div class="row"><span class="tag' + (DARK_KIND[sc.k] ? ' dk' : '') + '">' + esc(KIND[sc.k] || '') + '</span><span class="sc-meta mono">장면 ' + (i + 1) + ' / ' + n + '</span></div>' +
+      h = '<div class="row"><span class="tag' + (DARK_KIND[sc.k] ? ' dk' : '') + '">' + esc(KIND[sc.k] || '') + '</span><span class="sc-meta mono">장면' + (i + 1) + ' / ' + n + '</span></div>' +
         '<h3>' + esc(sc.t) + '</h3><p class="sc-meta">' + esc([sc.yt, sc.age, P.n].filter(Boolean).join(' · ')) + '</p>' +
         '<p class="p-text">' + esc(sc.d) + '</p>' +
         (sc.say ? '<div class="qbox"><b>기록에 전하는 말' + who + '</b><span>' + esc(sc.say) + '</span></div>' : '') +
-        (sc.talk ? '<div class="qbox made"><b>장면 대사' + who + ' · 지어낸 말</b><span>' + esc(sc.talk) + '</span></div>' : '') +
+        (sc.guide ? '<div class="qbox made"><b>해설</b><span>' + esc(sc.guide) + '</span></div>' : '') +
         (D ? '<div class="row"><a class="abtn small" href="#dispute-' + D.id + '">논박 장면 보기: ' + esc(D.t) + ' →</a></div>' : '') +
         '<p class="sc-src">근거: ' + esc(srcText(sc.src)) + '</p>';
     }
     $('#p-scene').innerHTML = h;
     try { history.replaceState(null, '', '#' + S.key + '-' + (i + 1)); } catch (e) { /* 주소를 바꿀 수 없는 환경에서는 그대로 둔다. */ }
+  }
+
+  /* 전체 재생 시간(1.0배속): 음성 길이 + 기록된 말 앞 침묵 + 장면 뒤 여운 + 장소 이동 어림 */
+  function runtimeText(sec) {
+    const r = Math.round(sec / 10) * 10;
+    return '약 ' + Math.floor(r / 60) + '분' + (r % 60 ? ' ' + (r % 60) + '초' : '');
+  }
+  function lifeRuntime(id) {
+    const T = LIVES[id]; let sec = 0;
+    T.sc.forEach((sc, j) => {
+      sec += SND.dur(id + '-' + (j + 1)) + (sc.say ? 0.7 + SND.dur(id + '-' + (j + 1) + 'q') : 0);
+      sec += DARK_KIND[sc.k] ? 2.8 : 1.8;
+      if (j && T.sc[j - 1].at !== sc.at) sec += 3;
+    });
+    return runtimeText(sec);
+  }
+  function disputeRuntime(D) {
+    let sec = SND.dur('dispute-' + D.id + '-0') + 0.7;
+    D.rounds.forEach((r, j) => { sec += SND.dur('dispute-' + D.id + '-' + (j + 1)) + 1.8; });
+    return runtimeText(sec);
   }
 
   /* ── 처음 화면 ── */
@@ -544,12 +586,13 @@
       h += '<section class="part"><h2 class="part-h"><span class="mono">' + part + '부</span>' + esc(PARTS[part]) + '</h2><ul class="p-grid">' + ids.map(id => {
         const T = LIVES[id];
         return '<li><a class="p-card" href="#life-' + id + '">' + face(T) + '<span class="p-txt"><b>' + esc(T.n) + '</b><span class="p-sub">' + esc(T.sub) + '</span>' +
-          '<span class="mono">장면 ' + T.sc.length + '개</span></span></a></li>';
+          '<span class="mono">장면 ' + T.sc.length + '개 · ' + lifeRuntime(id) + '</span></span></a></li>';
       }).join('') + '</ul>';
       const ds = DISPUTES.filter(D => D.part === part);
       if (ds.length) {
         h += '<ul class="d-grid">' + ds.map(D => '<li><a class="d-card" href="#dispute-' + D.id + '"><span class="d-kind">논박 장면 · ' + esc(DKIND[D.kind]) + '</span><b>' + esc(D.t) + '</b>' +
-          '<span class="d-who">' + esc(D.names.join(' × ')) + '</span></a></li>').join('') + '</ul>';
+          '<span class="d-who">' + esc(D.names.join(' × ')) + '</span>' +
+          '<span class="mono">주장 ' + D.rounds.length + '개 · ' + disputeRuntime(D) + '</span></a></li>').join('') + '</ul>';
       }
       h += '</section>';
     }
@@ -557,12 +600,13 @@
     $('#hub-foot').innerHTML = '<h2>자료의 근거</h2>' +
       '<p>장면의 내용은 출간 예정 도서 『통합사회, 사람부터 읽습니다』(가제)의 원고와 2022 개정 교육과정 교과서를 바탕으로 썼습니다. 원고에 없는 연도와 지명은 널리 알려진 전기 사실로 보충했고, 장면마다 근거를 표시했습니다.</p>' +
       '<p>석가모니와 노자처럼 기록이 분명하지 않은 인물은 전해지는 이야기를 따랐습니다. 논박 장면 가운데 가상의 대결은 두 사상가의 책에 담긴 주장을 마주 세운 것이며, 실제로 만나서 나눈 대화가 아닙니다.</p>' +
-      '<p>장면의 말풍선 가운데 노란 말풍선은 책이나 기록에 전하는 말을 옮긴 것이고, 흰 말풍선은 어떤 상황인지 알 수 있도록 지어낸 대사입니다. 흰 말풍선의 말은 그 인물이 실제로 한 말이 아닙니다.</p>' +
-      '<p>소리를 켜면 장면마다 목소리와 잔잔한 배경음악이 나옵니다. 목소리는 시대와 인물의 성격, 나이와 성별을 반영해 연출한 음성이며, 실존 인물의 실제 목소리를 재현한 것이 아닙니다. 기록에 전하는 말 앞에는 짧은 신호음이 울리고, 설명 줄은 해설자 목소리로 읽습니다. 논박 장면의 목소리는 주장을 간추린 말이며, 자세한 내용은 오른쪽 설명에 있습니다.</p>' +
+      '<p>장면 아래 해설은 미술관 도슨트처럼 생애를 이어 주는 설명이고, 노란 말풍선은 책이나 기록에 전하는 말을 옮긴 것입니다. 해설과 기록된 말은 배지로 구분합니다.</p>' +
+      '<p>해설자 한 사람이 미술관 도슨트처럼 생애를 이어 줍니다. 기록에 전하는 말은 노란 말풍선으로 따로 표시하고 해설자가 차분히 낭독합니다. 논박 장면의 목소리는 주장을 간추린 말이며, 자세한 내용은 오른쪽 설명에 있습니다.</p>' +
       '<p>지도 위의 이동선은 두 장소를 직선으로 이은 것이어서 실제로 지나간 길과 다릅니다. 인물의 생김새와 옷차림은 시대를 짐작할 수 있도록 단순하게 그렸습니다.</p>' +
       '<h2>사용법</h2>' +
-      '<p>▶ 재생을 누르면 장면이 차례로 넘어갑니다. ← → 키로 장면을 옮기고 스페이스 바로 재생과 멈춤을 바꿉니다. 지도는 끌어서 옮기고 휠로 확대할 수 있습니다. 목소리와 배경음악은 아래 버튼으로 각각 켜고 끌 수 있고, 대사 다시 듣기는 R 키, 소리 끄기는 M 키입니다.</p>' +
-      '<p><a href="#lab">그림 확인용 화면</a></p>';
+      '<p>▶ 재생을 누르면 장면이 차례로 넘어갑니다. ← → 키로 장면을 옮기고 스페이스 바로 재생과 멈춤을 바꿉니다. 지도는 끌어서 옮기고 휠로 확대할 수 있습니다. 목소리는 항상 나오며, 다시 듣기는 R 키, 배속은 1.0·1.2·1.3배속 가운데 고를 수 있습니다.</p>' +
+      '<p><a href="#lab">그림 확인용 화면</a></p>' +
+      '<p class="credit">하태준(육아대디 하코치) 님의 허락을 받고 \'<a href="https://history-map-atlas-kr.funnyjuice.chatgpt.site/" target="_blank" rel="noopener noreferrer">역사 지형도</a>\'를 본따 개발하였습니다.</p>';
   }
 
   /* ── 그림 확인용 화면 (#lab): 사람, 자세, 사물, 이동하는 모습, 장면 틀을 한눈에 본다. ── */
@@ -630,12 +674,10 @@
     renderMore();
     renderList();
     resize();
-    if (S.music && window.SND) SND.startBgm();
     go(clamp(n - 1, 0, S.T.sc.length - 1), { anim: false });
   }
   function closeStory(showLab) {
     stop();
-    if (window.SND) SND.stopBgm();
     S.tok++;
     S.flyId++;
     S.T = null;
@@ -714,30 +756,17 @@
   $('#zoom-fit').addEventListener('click', () => { if (S.T && S.i != null) flyTo(sceneView(S.T.places[S.T.sc[S.i].at]), 500); });
 
   $('#btn-play').addEventListener('click', () => { if (S.playing) stop(); else play(); });
-  const updSound = () => {
-    const b = $('#btn-sound'), m = $('#btn-music');
-    if (b) { b.textContent = S.sound ? '🔊 목소리 켬' : '🔇 목소리'; b.setAttribute('aria-pressed', S.sound ? 'true' : 'false'); b.classList.toggle('on', S.sound); }
-    if (m) { m.textContent = S.music ? '🎵 음악 켬' : '🎵 배경음악'; m.setAttribute('aria-pressed', S.music ? 'true' : 'false'); m.classList.toggle('on', S.music); }
-  };
-  const toggleSound = () => {
-    S.sound = !S.sound; updSound();
-    if (S.sound) playSceneVoice(); else if (window.SND) SND.stopVoice();
-  };
-  const toggleMusic = () => {
-    S.music = !S.music; updSound();
-    if (!window.SND) return;
-    if (S.music) { if (S.T && S.i != null) SND.setScene(S.T.era, !!DARK_KIND[S.T.sc[S.i].k]); SND.startBgm(); }
-    else SND.stopBgm();
-  };
-  $('#btn-sound').addEventListener('click', toggleSound);
-  $('#btn-music').addEventListener('click', toggleMusic);
-  $('#btn-replay').addEventListener('click', () => { if (!S.sound) { S.sound = true; updSound(); } playSceneVoice(); });
-  updSound();
+  $('#btn-replay').addEventListener('click', () => {
+    const d = playSceneVoice(); if (S.playing && d) scheduleNext(S.tok, d, 1800);
+  });
   $('#btn-first').addEventListener('click', () => { stop(); go(0, { anim: false }); });
   $('#btn-prev').addEventListener('click', () => step(-1));
   $('#btn-next').addEventListener('click', () => step(1));
   slider.addEventListener('input', () => { stop(); go(+slider.value, { anim: false }); });
-  $('#speed').addEventListener('change', e => { S.speed = +e.target.value || 1; });
+  $('#speed').addEventListener('change', e => {
+    S.speed = +e.target.value || 1;
+    if (S.playing && S.T && S.i != null) { const d = playSceneVoice(); if (d) scheduleNext(S.tok, d, 1800); }
+  });
   const onGo = e => { const b = e.target.closest('[data-go]'); if (b) jump(+b.dataset.go); };
   $('#sc-tabs').addEventListener('click', onGo);
   $('#p-list').addEventListener('click', onGo);
@@ -750,8 +779,9 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (e.key === 'Home') { e.preventDefault(); stop(); go(0, { anim: false }); }
-    else if (e.key === 'r' || e.key === 'R') { if (!S.sound) { S.sound = true; updSound(); } playSceneVoice(); }
-    else if (e.key === 'm' || e.key === 'M') toggleSound();
+    else if (e.key === 'r' || e.key === 'R') {
+      const d = playSceneVoice(); if (S.playing && d) scheduleNext(S.tok, d, 1800);
+    }
     else if (e.key === '+' || e.key === '=') zoomAt(1.5, null, null, 200);
     else if (e.key === '-') zoomAt(1 / 1.5, null, null, 200);
   });

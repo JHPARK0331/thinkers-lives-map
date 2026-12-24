@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const MAN = window.AUDIO_MANIFEST || {};
-  let ctx = null, master = null, bgmGain = null, voiceEl = null, voiceTok = 0;
+  let ctx = null, master = null, bgmGain = null, voiceEl = null, voiceTok = 0, pendingFin = null;
   let bgmOn = false, bgmTimer = 0, chordTimer = 0, era = 'c20', dark = false, ducked = false;
   let padOsc = [], padGain = null, step = 0, noteIdx = 3;
 
@@ -92,20 +92,9 @@
     clearTimeout(bgmTimer); bgmTimer = 0;
     clearInterval(chordTimer); chordTimer = 0;
   }
-  /* 기록에 전하는 말(say) 앞의 짧은 신호음: 소리에서도 기록과 연출을 구분한다. */
-  function chime() {
-    if (!ensureCtx()) return;
-    [1318.5, 987.8].forEach((f, j) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + j * 0.16;
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.05, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.2);
-    });
-  }
   function stopVoice() {
     voiceTok++;
+    if (pendingFin) { const f = pendingFin; pendingFin = null; f(); }
     if (voiceEl) { voiceEl.pause(); voiceEl.removeAttribute('src'); voiceEl.load(); }
     ducked = false; applyBgm(false);
   }
@@ -124,13 +113,31 @@
     ducked = true; applyBgm(true);
     return new Promise(res => {
       let done = false;
-      const fin = () => { if (done) return; done = true; if (tok === voiceTok) { ducked = false; applyBgm(false); } res(m.dur || 0); };
+      const fin = () => { if (done) return; done = true; if (pendingFin === fin) pendingFin = null;
+        if (tok === voiceTok && !opt.keepDuck) { ducked = false; applyBgm(false); } res(m.dur || 0); };
+      pendingFin = fin;
       voiceEl.onended = fin;
       voiceEl.onerror = fin;
       const p = voiceEl.play();
       if (p && p.catch) p.catch(fin);
-      setTimeout(fin, ((m.dur || 6) / (opt.rate || 1) + 4) * 1000);
+      setTimeout(fin, ((m.dur || 6) / (opt.rate || 1) + 10) * 1000);
     });
+  }
+  /* 해설 다음에 기록된 말을 이어 읽는 것처럼, 음성을 차례로 재생한다. 사이에는 짧은 침묵을 둔다. */
+  async function playSequence(keys, opt) {
+    opt = opt || {};
+    let tok = voiceTok;
+    for (let j = 0; j < keys.length; j++) {
+      if (j > 0) {
+        if (tok !== voiceTok) return;
+        await new Promise(r => setTimeout(r, (opt.gap || 0.7) * 1000));
+        if (tok !== voiceTok) return;
+      }
+      const p = playVoice(keys[j], { rate: opt.rate, keepDuck: j < keys.length - 1 });
+      tok = voiceTok;
+      await p;
+      if (tok !== voiceTok) return;
+    }
   }
   function preload(key) {
     const m = MAN[key];
@@ -140,7 +147,7 @@
   window.SND = {
     has: key => !!MAN[key],
     dur: key => (MAN[key] ? MAN[key].dur || 0 : 0),
-    playVoice, stopVoice, preload, chime,
+    playVoice, playSequence, stopVoice, preload,
     setScene: (e, isDark) => { era = PAL[e] ? e : 'c20'; dark = !!isDark; applyBgm(false); },
     startBgm, stopBgm,
     bgmIsOn: () => bgmOn
