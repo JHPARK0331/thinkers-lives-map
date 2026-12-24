@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사상가의 생애 지도</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="통합사회와 윤리 교과서에 나오는 사상가 22명의 생애를 세계 지도 위에서 장면으로 따라가는 수업용 자료입니다. 탄생, 공부, 여행, 결혼, 책 출간, 재판과 추방, 죽음까지를 사람과 사물이 움직이는 장면으로 보여 주고, 맹자와 고자, 롤스와 노직, 케인스와 하이에크 같은 논박 장면 12개를 주장별로 재생합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 처음 화면: 사상가와 논박 장면 고르기 -->
+<main id="hub" class="hub">
+  <div class="hub-wrap wide hub-in">
+    <header class="hub-head">
+      <p class="eyebrow mono">ETHICS ATLAS · 버전 2</p>
+      <h1>사상가의 생애 지도</h1>
+      <p class="hub-sub">태어나고, 배우고, 쫓겨나고, 책을 쓰는 사상가를 지도 위에서 따라갑니다</p>
+      <p class="hub-note" id="hub-note"></p>
+    </header>
+    <div class="hub-in" id="hub-body"></div>
+    <footer class="hub-foot" id="hub-foot"></footer>
+  </div>
+</main>
+
+<!-- 지도 화면: 생애 장면과 논박 장면 -->
+<div id="atlas" class="atlas" hidden>
+  <div id="stage" class="stage">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" aria-hidden="true">
+      <defs>
+        <radialGradient id="spot" cx="50%" cy="56%" r="50%">
+          <stop offset="0" stop-color="#fffdf4" stop-opacity=".97"/>
+          <stop offset=".62" stop-color="#fffdf4" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#fffdf4" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="spotn" cx="50%" cy="56%" r="50%">
+          <stop offset="0" stop-color="#3b4a66" stop-opacity=".96"/>
+          <stop offset=".62" stop-color="#2f3b55" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#2f3b55" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="g-trail"></g>
+      <g id="g-scene"></g>
+      <g id="g-mover"></g>
+    </svg>
+    <div class="cap" id="cap" hidden></div>
+    <div class="say" id="say" hidden></div>
+    <div class="nar" id="nar" hidden></div>
+
+    <div class="ui titlebox">
+      <a class="back" href="#hub">← 처음 화면</a>
+      <p class="kicker mono" id="map-kicker"></p>
+      <h1 id="map-title"></h1>
+    </div>
+
+    <div class="ui tools">
+      <div class="zoom">
+        <button type="button" id="zoom-in" aria-label="확대" title="확대">＋</button>
+        <button type="button" id="zoom-out" aria-label="축소" title="축소">－</button>
+        <button type="button" id="zoom-fit" aria-label="장면으로 돌아가기" title="장면으로 돌아가기">⤢</button>
+      </div>
+    </div>
+
+    <div class="ui yearbox" aria-live="polite">
+      <p class="era-idx mono" id="sc-idx"></p>
+      <p class="year" id="year-big"></p>
+      <p class="era-name" id="year-sub"></p>
+    </div>
+  </div>
+
+  <div id="controls" class="controls">
+    <div class="ctl-row">
+      <button type="button" class="abtn" id="btn-first" title="처음 장면으로">⏮ 처음</button>
+      <button type="button" class="abtn" id="btn-prev" aria-label="이전 장면" title="이전 장면 (←)">◀</button>
+      <button type="button" class="abtn primary" id="btn-play" title="재생 (스페이스 바)">▶ 재생</button>
+      <button type="button" class="abtn" id="btn-next" aria-label="다음 장면" title="다음 장면 (→)">▶</button>
+      <div class="slider-wrap">
+        <input type="range" id="slider" min="0" max="1" step="1" value="0" aria-label="장면">
+      </div>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.6">느리게</option>
+        <option value="1" selected>보통</option>
+        <option value="1.7">빠르게</option>
+      </select>
+    </div>
+    <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="장면"></div>
+  </div>
+
+  <aside id="panel" class="panel">
+    <section class="p-sec" id="p-who"></section>
+    <section class="p-sec" id="p-scene" aria-live="polite"></section>
+    <section class="p-sec" id="p-more"></section>
+    <section class="p-sec" id="p-list"></section>
+  </aside>
+</div>
+
+<!-- 그림 확인용 화면 (#lab) -->
+<main id="lab" class="hub" hidden>
+  <div class="hub-wrap wide hub-in" id="lab-body"></div>
+</main>
+
+<script src="data/land.js"></script>
+<script src="data/thinkers.js"></script>
+<script src="figures.js"></script>
+<script src="scenes.js"></script>
+<script src="data/lives-1.js"></script>
+<script src="data/lives-2.js"></script>
+<script src="data/disputes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
