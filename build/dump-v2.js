@@ -8,7 +8,7 @@ for (const id of Object.keys(L)) {
   console.log(`\n## ${T.no} ${id} ${T.n}`);
   T.sc.forEach((s, i) => {
     const flags = ['nohero', 'kid', 'ride', 'pose', 'as', 'dispute'].filter(k => s[k]).map(k => k + '=' + s[k]).join(' ');
-    const line = s.say ? ` 〔say${s.by ? ' by' + s.by : ''}: ${s.say}〕` : s.talk ? ` 〔talk${s.by ? ' by' + s.by : ''}: ${s.talk}〕` : s.nar ? ` 〔nar: ${s.nar}〕` : '';
+    const line = ` 〔guide: ${s.guide || ''}〕` + (s.say ? ` 〔say${s.by ? ' by' + s.by : ''}: ${s.say}〕` : '');
     console.log(`${i + 1}. [${s.yt}${s.age ? '/' + s.age : ''} ${T.places[s.at][0]}] ${s.k}/${s.tpl}${s.cast ? ' cast=' + s.cast.join(',') : ''}${flags ? ' ' + flags : ''}${line}\n   ${s.t} :: ${s.d}`);
   });
 }

@@ -91,22 +91,18 @@ function lines() {
   Object.keys(LIVES).sort((a, b) => LIVES[a].no - LIVES[b].no).forEach(id => {
     const T = LIVES[id];
     T.sc.forEach((sc, i) => {
-      const kind = sc.say ? 'say' : sc.talk ? 'talk' : 'nar';
-      const text = sc.say || sc.talk || sc.nar;
-      let voice, who;
-      if (kind === 'nar') { voice = V.narrator; who = '해설'; }
-      else if (!sc.by) { voice = V[id]; who = T.n; }
-      else {
-        const spec = (sc.cast || SCN.defCast(sc.tpl))[sc.by - 1] || 'man';
-        const role = spec.split(':')[0];
-        who = spec.split(':')[1] || role;
-        voice = role[0] === '@' ? V[role.slice(1)] : (CAST[role] || CAST.man);
-      }
-      const speed = Math.max(78, Math.min(112, voice[1] + (kind === 'nar' ? (sc.k === 'death' || sc.k === 'loss' ? -6 : 0) : ageAdj(sc))));
-      out.push({ key: id + '-' + (i + 1), kind, who, text, voice: voice[0], speed });
+      // 해설은 해설자 한 목소리로 읽는다. 죽음·상실 장면은 조금 느리게.
+      const dark = sc.k === 'death' || sc.k === 'loss';
+      out.push({ key: id + '-' + (i + 1), kind: 'guide', who: '해설', text: sc.guide,
+        voice: V.narrator[0], speed: V.narrator[1] + (dark ? -6 : 0) });
+      // 기록에 전하는 말도 해설자가 차분히 낭독한다(흉내 내지 않는다). 조금 느리게 읽어 구분한다.
+      if (sc.say) out.push({ key: id + '-' + (i + 1) + 'q', kind: 'say', who: '기록된 말', text: sc.say,
+        voice: V.narrator[0], speed: V.narrator[1] - 5 });
     });
   });
   DISPUTES.forEach(D => {
+    if (D.guide) out.push({ key: 'dispute-' + D.id + '-0', kind: 'guide', who: '해설', text: D.guide,
+      voice: V.narrator[0], speed: V.narrator[1] });
     D.rounds.forEach((r, i) => {
       let voice, who;
       if (r.w === 0) { voice = V[D.a]; who = LIVES[D.a].n; }
@@ -142,7 +138,8 @@ async function makeOne(L, manifest, force) {
     '--speed', String(L.speed), '--output', tmp, '--text-stdin'], spoken(L.text));
   if (/Using TTS voice/.test(r.err)) throw new Error(L.key + ' 음성 ' + L.voice + ' 를 쓸 수 없어 기본 음성으로 바뀌었습니다');
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  await run('ffmpeg', ['-y', '-v', 'error', '-i', tmp, '-ac', '1', '-b:a', '48k', dest]);
+  // 끝 음절이 끊겨 들리지 않게 뒤에 0.7초 여운(무음)을 붙인다.
+  await run('ffmpeg', ['-y', '-v', 'error', '-i', tmp, '-af', 'apad=pad_dur=0.7', '-ac', '1', '-b:a', '48k', dest]);
   const probe = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', dest]);
   return { src: file, dur: Math.round(parseFloat(probe.out) * 10) / 10, kind: L.kind, who: L.who, h };
 }

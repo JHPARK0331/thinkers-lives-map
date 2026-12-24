@@ -84,16 +84,18 @@ ids.forEach(id => {
       last = y;
     }
     if (sc.d.length > 260) Wn(`${id}[${i + 1}] ${sc.t}: 설명이 ${sc.d.length}자로 김`);
-    // 대사와 설명 줄: 장면마다 say(기록에 전하는 말), talk(지어낸 대사), nar(설명 줄) 가운데 하나가 있어야 한다.
-    const w = `${id}[${i + 1}] ${sc.t}`, kinds = ['say', 'talk', 'nar'].filter(k => sc[k]);
-    if (kinds.length !== 1) E(`${w}: 대사·설명이 ${kinds.length}개(하나여야 함)`);
+    // 해설과 기록된 말: 장면마다 guide(도슨트 해설)가 있어야 하고, say(기록에 전하는 말)는 있을 때만 함께 둔다.
+    const w = `${id}[${i + 1}] ${sc.t}`;
+    if (!sc.guide) E(`${w}: 해설 없음`);
+    if (sc.talk || sc.nar) E(`${w}: 지어낸 대사·설명 줄이 남아 있음`);
     const cast = sc.cast || SCN.defCast(sc.tpl), noHero = sc.nohero || ['birth', 'legacy'].includes(sc.tpl);
     if (sc.by != null && !(sc.by >= 1 && sc.by <= cast.length)) E(`${w}: 말하는 사람 번호 ${sc.by} 이상(함께 나오는 사람 ${cast.length}명)`);
-    if (sc.by && sc.nar) E(`${w}: 설명 줄에는 말하는 사람을 적지 않음`);
-    if ((sc.say || sc.talk) && !sc.by && noHero) E(`${w}: 주인공이 나오지 않는 장면인데 주인공의 대사임`);
-    const line = sc.say || sc.talk || sc.nar || '';
-    if (line.length > (sc.say ? 50 : 40)) Wn(`${w}: 대사·설명이 ${line.length}자로 김`);
-    lines[kinds[0]] = (lines[kinds[0]] || 0) + 1;
+    if (sc.by && !sc.say) E(`${w}: 기록된 말이 없는데 말하는 사람이 적힘`);
+    if (sc.say && !sc.by && noHero) E(`${w}: 주인공이 나오지 않는 장면인데 주인공의 말임`);
+    if (sc.guide && sc.guide.length > 130) Wn(`${w}: 해설이 ${sc.guide.length}자로 김`);
+    if (sc.say && sc.say.length > 50) Wn(`${w}: 기록된 말이 ${sc.say.length}자로 김`);
+    lines.guide = (lines.guide || 0) + 1;
+    if (sc.say) lines.say = (lines.say || 0) + 1;
   });
 });
 DISPUTES.forEach(D => {
@@ -102,7 +104,7 @@ DISPUTES.forEach(D => {
   if (D.as && !(A.alt && A.alt[D.as])) E(`논박 ${D.id}: 모습 ${D.as} 없음`);
   if (!['record', 'real', 'legend', 'imagined'].includes(D.kind)) E(`논박 ${D.id}: 종류 ${D.kind} 없음`);
   if (!(D.at && D.at.length === 3)) E(`논박 ${D.id}: 장소 없음`);
-  if (!D.note || !D.ask || !D.q) E(`논박 ${D.id}: 설명·질문 없음`);
+  if (!D.note || !D.ask || !D.q || !D.guide) E(`논박 ${D.id}: 설명·질문·도입 해설 없음`);
   const T = Object.assign({}, A, { isDispute: true, places: { p: D.at } });
   D.rounds.forEach((r, i) => {
     nScenes++;
@@ -121,7 +123,7 @@ const src = { b: 0, t: 0, g: 0, gOnly: 0 };
 ids.forEach(id => LIVES[id].sc.forEach(sc => { for (const c of sc.src || '') src[c]++; if (sc.src === 'g') src.gOnly++; }));
 console.log(`사상가 ${ids.length}명 · 생애 장면 ${ids.reduce((n, id) => n + LIVES[id].sc.length, 0)}개 · 논박 장면 ${DISPUTES.length}개(주장 ${DISPUTES.reduce((n, d) => n + d.rounds.length, 0)}개)`);
 console.log(`근거 표시: 책 원고 ${src.b} · 교과서 ${src.t} · 전기 사실 ${src.g} (전기 사실만으로 쓴 장면 ${src.gOnly})`);
-console.log(`생애 장면의 대사: 기록에 전하는 말 ${lines.say || 0} · 지어낸 대사 ${lines.talk || 0} · 설명 줄 ${lines.nar || 0}`);
+console.log(`생애 장면의 해설 ${lines.guide || 0}개 · 기록에 전하는 말 ${lines.say || 0}개`);
 console.log(`사물 ${FIG.props.length}종 · 손에 드는 물건 ${FIG.items.length}종 · 장면 틀 ${SCN.tpls.length}종`);
 if (warns.length) console.log('\n주의 ' + warns.length + '건\n' + warns.map(w => '  - ' + w).join('\n'));
 if (errs.length) { console.log('\n오류 ' + errs.length + '건\n' + errs.map(w => '  - ' + w).join('\n')); process.exit(1); }
