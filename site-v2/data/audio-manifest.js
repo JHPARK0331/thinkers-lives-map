@@ -3,10 +3,10 @@
 window.AUDIO_MANIFEST = {
  "buddha-1": {
   "src": "audio/buddha-1.mp3",
-  "dur": 11.9,
+  "dur": 12.2,
   "kind": "guide",
   "who": "해설",
-  "h": "7912bf1fae"
+  "h": "c48c11eaf3"
  },
  "buddha-2": {
   "src": "audio/buddha-2.mp3",
@@ -17,28 +17,28 @@ window.AUDIO_MANIFEST = {
  },
  "buddha-3": {
   "src": "audio/buddha-3.mp3",
-  "dur": 8.0,
+  "dur": 8,
   "kind": "guide",
   "who": "해설",
   "h": "ca9b615c63"
  },
  "buddha-4": {
   "src": "audio/buddha-4.mp3",
-  "dur": 12.4,
+  "dur": 13.8,
   "kind": "guide",
   "who": "해설",
-  "h": "c3206cbaaf"
+  "h": "ba7a58f6ce"
  },
  "buddha-5": {
   "src": "audio/buddha-5.mp3",
-  "dur": 10.0,
+  "dur": 11.5,
   "kind": "guide",
   "who": "해설",
-  "h": "fef36270af"
+  "h": "b7dc2603fa"
  },
  "buddha-6": {
   "src": "audio/buddha-6.mp3",
-  "dur": 10.0,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
   "h": "95b710f8f0"
@@ -73,17 +73,17 @@ window.AUDIO_MANIFEST = {
  },
  "buddha-10q": {
   "src": "audio/buddha-10q.mp3",
-  "dur": 5.0,
+  "dur": 5,
   "kind": "say",
   "who": "기록된 말",
   "h": "72e29262b0"
  },
  "buddha-11": {
   "src": "audio/buddha-11.mp3",
-  "dur": 10.6,
+  "dur": 12.8,
   "kind": "guide",
   "who": "해설",
-  "h": "73b8eafccb"
+  "h": "6ec66d1c40"
  },
  "buddha-11q": {
   "src": "audio/buddha-11q.mp3",
@@ -122,7 +122,7 @@ window.AUDIO_MANIFEST = {
  },
  "kongzi-4": {
   "src": "audio/kongzi-4.mp3",
-  "dur": 11.0,
+  "dur": 11,
   "kind": "guide",
   "who": "해설",
   "h": "4a2a29fb64"
@@ -143,31 +143,31 @@ window.AUDIO_MANIFEST = {
  },
  "kongzi-7": {
   "src": "audio/kongzi-7.mp3",
-  "dur": 10.1,
+  "dur": 14,
   "kind": "guide",
   "who": "해설",
-  "h": "f3cc9d30f6"
+  "h": "4b749b8392"
  },
  "kongzi-7q": {
   "src": "audio/kongzi-7q.mp3",
-  "dur": 4.0,
+  "dur": 4,
   "kind": "say",
   "who": "기록된 말",
   "h": "6fae7bd419"
  },
  "kongzi-8": {
   "src": "audio/kongzi-8.mp3",
-  "dur": 9.5,
+  "dur": 12.6,
   "kind": "guide",
   "who": "해설",
-  "h": "7fec77f638"
+  "h": "b7335e10e5"
  },
  "kongzi-9": {
   "src": "audio/kongzi-9.mp3",
-  "dur": 8.9,
+  "dur": 11.1,
   "kind": "guide",
   "who": "해설",
-  "h": "a92b59fdc4"
+  "h": "7d5280e264"
  },
  "mengzi-1": {
   "src": "audio/mengzi-1.mp3",
@@ -178,66 +178,66 @@ window.AUDIO_MANIFEST = {
  },
  "mengzi-2": {
   "src": "audio/mengzi-2.mp3",
-  "dur": 8.6,
+  "dur": 14.8,
   "kind": "guide",
   "who": "해설",
-  "h": "0435678abd"
+  "h": "e2e76b114d"
  },
  "mengzi-3": {
   "src": "audio/mengzi-3.mp3",
-  "dur": 10.6,
+  "dur": 11.2,
   "kind": "guide",
   "who": "해설",
-  "h": "a410a98be6"
+  "h": "a291e800d4"
  },
  "mengzi-4": {
   "src": "audio/mengzi-4.mp3",
-  "dur": 10.2,
-  "kind": "guide",
-  "who": "해설",
-  "h": "984d8567a4"
- },
- "mengzi-5": {
-  "src": "audio/mengzi-5.mp3",
-  "dur": 11.2,
+  "dur": 11,
   "kind": "guide",
   "who": "해설",
   "h": "5f3bb24e85"
  },
- "mengzi-6": {
-  "src": "audio/mengzi-6.mp3",
-  "dur": 11.3,
+ "mengzi-5": {
+  "src": "audio/mengzi-5.mp3",
+  "dur": 11.1,
   "kind": "guide",
   "who": "해설",
   "h": "7077c5ea6e"
  },
- "mengzi-7": {
-  "src": "audio/mengzi-7.mp3",
-  "dur": 11.0,
+ "mengzi-6": {
+  "src": "audio/mengzi-6.mp3",
+  "dur": 11.1,
   "kind": "guide",
   "who": "해설",
   "h": "916ae24824"
  },
- "mengzi-8": {
-  "src": "audio/mengzi-8.mp3",
-  "dur": 9.9,
+ "mengzi-7": {
+  "src": "audio/mengzi-7.mp3",
+  "dur": 12.8,
   "kind": "guide",
   "who": "해설",
-  "h": "f78a40dcf5"
+  "h": "3f67f37579"
  },
- "mengzi-8q": {
-  "src": "audio/mengzi-8q.mp3",
-  "dur": 4.6,
+ "mengzi-7q": {
+  "src": "audio/mengzi-7q.mp3",
+  "dur": 4.3,
   "kind": "say",
   "who": "기록된 말",
   "h": "57065a1f11"
  },
- "mengzi-9": {
-  "src": "audio/mengzi-9.mp3",
-  "dur": 10.7,
+ "mengzi-8": {
+  "src": "audio/mengzi-8.mp3",
+  "dur": 14.7,
   "kind": "guide",
   "who": "해설",
-  "h": "90d186d792"
+  "h": "ba6d662351"
+ },
+ "mengzi-9": {
+  "src": "audio/mengzi-9.mp3",
+  "dur": 13.4,
+  "kind": "guide",
+  "who": "해설",
+  "h": "85b8cdc3c1"
  },
  "mengzi-9q": {
   "src": "audio/mengzi-9q.mp3",
@@ -262,28 +262,28 @@ window.AUDIO_MANIFEST = {
  },
  "aristotle-2": {
   "src": "audio/aristotle-2.mp3",
-  "dur": 10.0,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
   "h": "236d120484"
  },
  "aristotle-3": {
   "src": "audio/aristotle-3.mp3",
-  "dur": 10.0,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
   "h": "bafed9edd5"
  },
  "aristotle-4": {
   "src": "audio/aristotle-4.mp3",
-  "dur": 14.2,
+  "dur": 13.7,
   "kind": "guide",
   "who": "해설",
-  "h": "fa95852331"
+  "h": "2df6cab7b1"
  },
  "aristotle-4q": {
   "src": "audio/aristotle-4q.mp3",
-  "dur": 5.0,
+  "dur": 5,
   "kind": "say",
   "who": "기록된 말",
   "h": "6ba333edb8"
@@ -367,17 +367,17 @@ window.AUDIO_MANIFEST = {
  },
  "epicurus-5": {
   "src": "audio/epicurus-5.mp3",
-  "dur": 13.4,
+  "dur": 15.3,
   "kind": "guide",
   "who": "해설",
-  "h": "839ca954de"
+  "h": "2b8ef7a4f1"
  },
  "epicurus-6": {
   "src": "audio/epicurus-6.mp3",
-  "dur": 8.3,
+  "dur": 12.1,
   "kind": "guide",
   "who": "해설",
-  "h": "cbfc547db8"
+  "h": "66418d6b98"
  },
  "epicurus-7": {
   "src": "audio/epicurus-7.mp3",
@@ -409,10 +409,10 @@ window.AUDIO_MANIFEST = {
  },
  "laozi-1": {
   "src": "audio/laozi-1.mp3",
-  "dur": 9.1,
+  "dur": 11.8,
   "kind": "guide",
   "who": "해설",
-  "h": "ba3cebb472"
+  "h": "5e3e881d15"
  },
  "laozi-2": {
   "src": "audio/laozi-2.mp3",
@@ -430,10 +430,10 @@ window.AUDIO_MANIFEST = {
  },
  "laozi-4": {
   "src": "audio/laozi-4.mp3",
-  "dur": 10.2,
+  "dur": 11.2,
   "kind": "guide",
   "who": "해설",
-  "h": "acc2719e2b"
+  "h": "dba419ba9f"
  },
  "laozi-4q": {
   "src": "audio/laozi-4q.mp3",
@@ -444,7 +444,7 @@ window.AUDIO_MANIFEST = {
  },
  "laozi-5": {
   "src": "audio/laozi-5.mp3",
-  "dur": 10.0,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
   "h": "9865f5a18b"
@@ -514,10 +514,10 @@ window.AUDIO_MANIFEST = {
  },
  "bacon-5": {
   "src": "audio/bacon-5.mp3",
-  "dur": 18.0,
+  "dur": 12.4,
   "kind": "guide",
   "who": "해설",
-  "h": "dec2f142fb"
+  "h": "459c09c34a"
  },
  "bacon-6": {
   "src": "audio/bacon-6.mp3",
@@ -563,10 +563,10 @@ window.AUDIO_MANIFEST = {
  },
  "descartes-2": {
   "src": "audio/descartes-2.mp3",
-  "dur": 10.9,
+  "dur": 11.5,
   "kind": "guide",
   "who": "해설",
-  "h": "efacbedb7d"
+  "h": "654d626d70"
  },
  "descartes-3": {
   "src": "audio/descartes-3.mp3",
@@ -584,24 +584,24 @@ window.AUDIO_MANIFEST = {
  },
  "descartes-5": {
   "src": "audio/descartes-5.mp3",
-  "dur": 9.9,
-  "kind": "guide",
-  "who": "해설",
-  "h": "442a75d46e"
- },
- "descartes-5q": {
-  "src": "audio/descartes-5q.mp3",
-  "dur": 4.3,
-  "kind": "say",
-  "who": "기록된 말",
-  "h": "daff9270c8"
- },
- "descartes-6": {
-  "src": "audio/descartes-6.mp3",
   "dur": 8.1,
   "kind": "guide",
   "who": "해설",
-  "h": "99b2243acb"
+  "h": "9b56ae514a"
+ },
+ "descartes-6": {
+  "src": "audio/descartes-6.mp3",
+  "dur": 11.3,
+  "kind": "guide",
+  "who": "해설",
+  "h": "68be71af26"
+ },
+ "descartes-6q": {
+  "src": "audio/descartes-6q.mp3",
+  "dur": 4.6,
+  "kind": "say",
+  "who": "기록된 말",
+  "h": "daff9270c8"
  },
  "descartes-7": {
   "src": "audio/descartes-7.mp3",
@@ -612,10 +612,10 @@ window.AUDIO_MANIFEST = {
  },
  "descartes-8": {
   "src": "audio/descartes-8.mp3",
-  "dur": 11.1,
+  "dur": 10.5,
   "kind": "guide",
   "who": "해설",
-  "h": "f993881cd4"
+  "h": "44e3aa1372"
  },
  "descartes-9": {
   "src": "audio/descartes-9.mp3",
@@ -640,7 +640,7 @@ window.AUDIO_MANIFEST = {
  },
  "leopold-2": {
   "src": "audio/leopold-2.mp3",
-  "dur": 12.0,
+  "dur": 12,
   "kind": "guide",
   "who": "해설",
   "h": "58cafb6b36"
@@ -654,17 +654,17 @@ window.AUDIO_MANIFEST = {
  },
  "leopold-4": {
   "src": "audio/leopold-4.mp3",
-  "dur": 12.0,
+  "dur": 12,
   "kind": "guide",
   "who": "해설",
   "h": "f4f5a4534a"
  },
  "leopold-5": {
   "src": "audio/leopold-5.mp3",
-  "dur": 10.9,
+  "dur": 12.7,
   "kind": "guide",
   "who": "해설",
-  "h": "a988c24850"
+  "h": "328eb54cf2"
  },
  "leopold-6": {
   "src": "audio/leopold-6.mp3",
@@ -675,10 +675,10 @@ window.AUDIO_MANIFEST = {
  },
  "leopold-7": {
   "src": "audio/leopold-7.mp3",
-  "dur": 13.4,
+  "dur": 16,
   "kind": "guide",
   "who": "해설",
-  "h": "ee862f4ab4"
+  "h": "42fe1c9872"
  },
  "leopold-8": {
   "src": "audio/leopold-8.mp3",
@@ -724,10 +724,10 @@ window.AUDIO_MANIFEST = {
  },
  "socrates-3": {
   "src": "audio/socrates-3.mp3",
-  "dur": 11.1,
+  "dur": 12.5,
   "kind": "guide",
   "who": "해설",
-  "h": "9c0242f436"
+  "h": "51c95f2665"
  },
  "socrates-4": {
   "src": "audio/socrates-4.mp3",
@@ -738,10 +738,10 @@ window.AUDIO_MANIFEST = {
  },
  "socrates-5": {
   "src": "audio/socrates-5.mp3",
-  "dur": 15.4,
+  "dur": 14.9,
   "kind": "guide",
   "who": "해설",
-  "h": "b97ed82981"
+  "h": "68c8bf59fc"
  },
  "socrates-6": {
   "src": "audio/socrates-6.mp3",
@@ -759,10 +759,10 @@ window.AUDIO_MANIFEST = {
  },
  "socrates-8": {
   "src": "audio/socrates-8.mp3",
-  "dur": 10.6,
+  "dur": 10.7,
   "kind": "guide",
   "who": "해설",
-  "h": "81a97d51a3"
+  "h": "1ef4d6de25"
  },
  "socrates-9": {
   "src": "audio/socrates-9.mp3",
@@ -794,24 +794,24 @@ window.AUDIO_MANIFEST = {
  },
  "socrates-12": {
   "src": "audio/socrates-12.mp3",
-  "dur": 11.0,
+  "dur": 11,
   "kind": "guide",
   "who": "해설",
   "h": "c85e65c9c8"
  },
  "bentham-1": {
   "src": "audio/bentham-1.mp3",
-  "dur": 9.9,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
-  "h": "c438292919"
+  "h": "2ad82f2b29"
  },
  "bentham-2": {
   "src": "audio/bentham-2.mp3",
-  "dur": 8.6,
+  "dur": 6.7,
   "kind": "guide",
   "who": "해설",
-  "h": "eb939892d2"
+  "h": "ca850b92c4"
  },
  "bentham-3": {
   "src": "audio/bentham-3.mp3",
@@ -878,7 +878,7 @@ window.AUDIO_MANIFEST = {
  },
  "mill-1": {
   "src": "audio/mill-1.mp3",
-  "dur": 9.0,
+  "dur": 9,
   "kind": "guide",
   "who": "해설",
   "h": "452f073748"
@@ -906,10 +906,10 @@ window.AUDIO_MANIFEST = {
  },
  "mill-5": {
   "src": "audio/mill-5.mp3",
-  "dur": 10.9,
+  "dur": 14,
   "kind": "guide",
   "who": "해설",
-  "h": "5eabe9b097"
+  "h": "ede2674aad"
  },
  "mill-6": {
   "src": "audio/mill-6.mp3",
@@ -927,24 +927,24 @@ window.AUDIO_MANIFEST = {
  },
  "mill-8": {
   "src": "audio/mill-8.mp3",
-  "dur": 12.0,
+  "dur": 12,
   "kind": "guide",
   "who": "해설",
   "h": "202eb91bf1"
  },
  "mill-9": {
   "src": "audio/mill-9.mp3",
-  "dur": 13.7,
+  "dur": 14.2,
   "kind": "guide",
   "who": "해설",
-  "h": "42f90d84b6"
+  "h": "b9062f8707"
  },
  "mill-10": {
   "src": "audio/mill-10.mp3",
-  "dur": 10.9,
+  "dur": 12.6,
   "kind": "guide",
   "who": "해설",
-  "h": "a160985b6f"
+  "h": "65d2406a8e"
  },
  "mill-10q": {
   "src": "audio/mill-10q.mp3",
@@ -969,7 +969,7 @@ window.AUDIO_MANIFEST = {
  },
  "mill-13": {
   "src": "audio/mill-13.mp3",
-  "dur": 9.0,
+  "dur": 9,
   "kind": "guide",
   "who": "해설",
   "h": "b6a07bd0ea"
@@ -997,17 +997,17 @@ window.AUDIO_MANIFEST = {
  },
  "kant-4": {
   "src": "audio/kant-4.mp3",
-  "dur": 9.0,
+  "dur": 9,
   "kind": "guide",
   "who": "해설",
   "h": "b8ee9dc0cb"
  },
  "kant-5": {
   "src": "audio/kant-5.mp3",
-  "dur": 9.7,
+  "dur": 8.8,
   "kind": "guide",
   "who": "해설",
-  "h": "f4a79a660a"
+  "h": "b8ebd23f32"
  },
  "kant-6": {
   "src": "audio/kant-6.mp3",
@@ -1025,31 +1025,24 @@ window.AUDIO_MANIFEST = {
  },
  "kant-8": {
   "src": "audio/kant-8.mp3",
-  "dur": 10.1,
+  "dur": 13.3,
   "kind": "guide",
   "who": "해설",
-  "h": "ddde28c272"
+  "h": "ea318c35d0"
  },
  "kant-9": {
   "src": "audio/kant-9.mp3",
-  "dur": 15.5,
+  "dur": 13.8,
   "kind": "guide",
   "who": "해설",
-  "h": "4d085a86f0"
- },
- "kant-9q": {
-  "src": "audio/kant-9q.mp3",
-  "dur": 7.5,
-  "kind": "say",
-  "who": "기록된 말",
-  "h": "bd2565eb4a"
+  "h": "eb3be5c66b"
  },
  "kant-10": {
   "src": "audio/kant-10.mp3",
-  "dur": 14.0,
+  "dur": 14.1,
   "kind": "guide",
   "who": "해설",
-  "h": "85f2d0daaf"
+  "h": "5822e753fc"
  },
  "kant-10q": {
   "src": "audio/kant-10q.mp3",
@@ -1060,21 +1053,35 @@ window.AUDIO_MANIFEST = {
  },
  "kant-11": {
   "src": "audio/kant-11.mp3",
-  "dur": 13.9,
+  "dur": 11.3,
+  "kind": "guide",
+  "who": "해설",
+  "h": "7b32fb5fcd"
+ },
+ "kant-11q": {
+  "src": "audio/kant-11q.mp3",
+  "dur": 7.4,
+  "kind": "say",
+  "who": "기록된 말",
+  "h": "bd2565eb4a"
+ },
+ "kant-12": {
+  "src": "audio/kant-12.mp3",
+  "dur": 14.1,
   "kind": "guide",
   "who": "해설",
   "h": "6286697a62"
  },
- "kant-12": {
-  "src": "audio/kant-12.mp3",
-  "dur": 10.8,
+ "kant-13": {
+  "src": "audio/kant-13.mp3",
+  "dur": 13.1,
   "kind": "guide",
   "who": "해설",
-  "h": "4b5ed5cdb0"
+  "h": "eb9c05a253"
  },
- "kant-12q": {
-  "src": "audio/kant-12q.mp3",
-  "dur": 1.4,
+ "kant-13q": {
+  "src": "audio/kant-13q.mp3",
+  "dur": 1.5,
   "kind": "say",
   "who": "기록된 말",
   "h": "5ff4946af6"
@@ -1109,7 +1116,7 @@ window.AUDIO_MANIFEST = {
  },
  "gandhi-5": {
   "src": "audio/gandhi-5.mp3",
-  "dur": 10.0,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
   "h": "5f2a0fe85b"
@@ -1123,7 +1130,7 @@ window.AUDIO_MANIFEST = {
  },
  "gandhi-7": {
   "src": "audio/gandhi-7.mp3",
-  "dur": 13.0,
+  "dur": 13,
   "kind": "guide",
   "who": "해설",
   "h": "28bc83abfd"
@@ -1144,17 +1151,17 @@ window.AUDIO_MANIFEST = {
  },
  "gandhi-10": {
   "src": "audio/gandhi-10.mp3",
-  "dur": 9.8,
+  "dur": 11.9,
   "kind": "guide",
   "who": "해설",
-  "h": "b126d84a1d"
+  "h": "5b22cb7d73"
  },
  "gandhi-11": {
   "src": "audio/gandhi-11.mp3",
-  "dur": 11.1,
+  "dur": 13.4,
   "kind": "guide",
   "who": "해설",
-  "h": "13d5337b2c"
+  "h": "5732f611dc"
  },
  "gandhi-12": {
   "src": "audio/gandhi-12.mp3",
@@ -1179,10 +1186,10 @@ window.AUDIO_MANIFEST = {
  },
  "rawls-2": {
   "src": "audio/rawls-2.mp3",
-  "dur": 10.3,
+  "dur": 14.4,
   "kind": "guide",
   "who": "해설",
-  "h": "e4e33c191e"
+  "h": "49d630252f"
  },
  "rawls-3": {
   "src": "audio/rawls-3.mp3",
@@ -1228,10 +1235,10 @@ window.AUDIO_MANIFEST = {
  },
  "rawls-9": {
   "src": "audio/rawls-9.mp3",
-  "dur": 15.7,
+  "dur": 16,
   "kind": "guide",
   "who": "해설",
-  "h": "39aa356bcb"
+  "h": "903a2d5af8"
  },
  "rawls-10": {
   "src": "audio/rawls-10.mp3",
@@ -1242,7 +1249,7 @@ window.AUDIO_MANIFEST = {
  },
  "rawls-11": {
   "src": "audio/rawls-11.mp3",
-  "dur": 11.0,
+  "dur": 11,
   "kind": "guide",
   "who": "해설",
   "h": "1be659e9ff"
@@ -1263,10 +1270,10 @@ window.AUDIO_MANIFEST = {
  },
  "nozick-3": {
   "src": "audio/nozick-3.mp3",
-  "dur": 8.5,
+  "dur": 12.5,
   "kind": "guide",
   "who": "해설",
-  "h": "65c7c77f25"
+  "h": "210c06d9ba"
  },
  "nozick-4": {
   "src": "audio/nozick-4.mp3",
@@ -1277,10 +1284,10 @@ window.AUDIO_MANIFEST = {
  },
  "nozick-5": {
   "src": "audio/nozick-5.mp3",
-  "dur": 12.6,
+  "dur": 13.4,
   "kind": "guide",
   "who": "해설",
-  "h": "f38ab0dc5a"
+  "h": "6ca970f4eb"
  },
  "nozick-5q": {
   "src": "audio/nozick-5q.mp3",
@@ -1368,10 +1375,10 @@ window.AUDIO_MANIFEST = {
  },
  "macintyre-7": {
   "src": "audio/macintyre-7.mp3",
-  "dur": 15.1,
+  "dur": 16.3,
   "kind": "guide",
   "who": "해설",
-  "h": "33cf3d08ca"
+  "h": "bc6c373215"
  },
  "macintyre-8": {
   "src": "audio/macintyre-8.mp3",
@@ -1382,10 +1389,10 @@ window.AUDIO_MANIFEST = {
  },
  "macintyre-9": {
   "src": "audio/macintyre-9.mp3",
-  "dur": 7.4,
+  "dur": 10.8,
   "kind": "guide",
   "who": "해설",
-  "h": "fa0ddfc731"
+  "h": "e2526ef686"
  },
  "macintyre-10": {
   "src": "audio/macintyre-10.mp3",
@@ -1424,10 +1431,10 @@ window.AUDIO_MANIFEST = {
  },
  "galtung-5": {
   "src": "audio/galtung-5.mp3",
-  "dur": 15.2,
+  "dur": 15,
   "kind": "guide",
   "who": "해설",
-  "h": "ceacf9ef38"
+  "h": "5ef5fb4c50"
  },
  "galtung-6": {
   "src": "audio/galtung-6.mp3",
@@ -1445,10 +1452,10 @@ window.AUDIO_MANIFEST = {
  },
  "galtung-8": {
   "src": "audio/galtung-8.mp3",
-  "dur": 17.8,
+  "dur": 14.9,
   "kind": "guide",
   "who": "해설",
-  "h": "bf095b527b"
+  "h": "931964a1ac"
  },
  "galtung-9": {
   "src": "audio/galtung-9.mp3",
@@ -1466,10 +1473,10 @@ window.AUDIO_MANIFEST = {
  },
  "smith-1": {
   "src": "audio/smith-1.mp3",
-  "dur": 7.5,
+  "dur": 13.5,
   "kind": "guide",
   "who": "해설",
-  "h": "8168175fa0"
+  "h": "a21eee4eff"
  },
  "smith-2": {
   "src": "audio/smith-2.mp3",
@@ -1508,10 +1515,10 @@ window.AUDIO_MANIFEST = {
  },
  "smith-7": {
   "src": "audio/smith-7.mp3",
-  "dur": 10.0,
+  "dur": 9.3,
   "kind": "guide",
   "who": "해설",
-  "h": "19e549c182"
+  "h": "75fb1dd310"
  },
  "smith-8": {
   "src": "audio/smith-8.mp3",
@@ -1522,10 +1529,10 @@ window.AUDIO_MANIFEST = {
  },
  "smith-9": {
   "src": "audio/smith-9.mp3",
-  "dur": 16.6,
+  "dur": 16.4,
   "kind": "guide",
   "who": "해설",
-  "h": "f3c90ee207"
+  "h": "61fabe6822"
  },
  "smith-9q": {
   "src": "audio/smith-9q.mp3",
@@ -1543,10 +1550,10 @@ window.AUDIO_MANIFEST = {
  },
  "smith-11": {
   "src": "audio/smith-11.mp3",
-  "dur": 9.6,
+  "dur": 14.7,
   "kind": "guide",
   "who": "해설",
-  "h": "dfb3204b39"
+  "h": "d59457b8e9"
  },
  "marx-1": {
   "src": "audio/marx-1.mp3",
@@ -1578,10 +1585,10 @@ window.AUDIO_MANIFEST = {
  },
  "marx-5": {
   "src": "audio/marx-5.mp3",
-  "dur": 7.5,
+  "dur": 10,
   "kind": "guide",
   "who": "해설",
-  "h": "3dcec8c75e"
+  "h": "8e6a89c06d"
  },
  "marx-6": {
   "src": "audio/marx-6.mp3",
@@ -1592,10 +1599,10 @@ window.AUDIO_MANIFEST = {
  },
  "marx-7": {
   "src": "audio/marx-7.mp3",
-  "dur": 10.5,
+  "dur": 13.4,
   "kind": "guide",
   "who": "해설",
-  "h": "91b43506b2"
+  "h": "152e44ae87"
  },
  "marx-8": {
   "src": "audio/marx-8.mp3",
@@ -1641,10 +1648,10 @@ window.AUDIO_MANIFEST = {
  },
  "marx-13": {
   "src": "audio/marx-13.mp3",
-  "dur": 14.7,
+  "dur": 12.5,
   "kind": "guide",
   "who": "해설",
-  "h": "62fa3e4991"
+  "h": "ccb30b3d53"
  },
  "marx-14": {
   "src": "audio/marx-14.mp3",
@@ -1662,10 +1669,10 @@ window.AUDIO_MANIFEST = {
  },
  "marx-15": {
   "src": "audio/marx-15.mp3",
-  "dur": 11.9,
+  "dur": 14.7,
   "kind": "guide",
   "who": "해설",
-  "h": "03a5643d46"
+  "h": "25d25369ac"
  },
  "keynes-1": {
   "src": "audio/keynes-1.mp3",
@@ -1697,10 +1704,10 @@ window.AUDIO_MANIFEST = {
  },
  "keynes-5": {
   "src": "audio/keynes-5.mp3",
-  "dur": 11.6,
+  "dur": 14.6,
   "kind": "guide",
   "who": "해설",
-  "h": "0464d4cd34"
+  "h": "e11cb7f38e"
  },
  "keynes-6": {
   "src": "audio/keynes-6.mp3",
@@ -1718,24 +1725,24 @@ window.AUDIO_MANIFEST = {
  },
  "keynes-8": {
   "src": "audio/keynes-8.mp3",
-  "dur": 10.1,
+  "dur": 14.7,
   "kind": "guide",
   "who": "해설",
-  "h": "165ef5e0d7"
+  "h": "346d2d1976"
  },
  "keynes-9": {
   "src": "audio/keynes-9.mp3",
-  "dur": 8.6,
+  "dur": 14.1,
   "kind": "guide",
   "who": "해설",
-  "h": "218aee5172"
+  "h": "76de38422c"
  },
  "keynes-10": {
   "src": "audio/keynes-10.mp3",
-  "dur": 9.5,
+  "dur": 8.3,
   "kind": "guide",
   "who": "해설",
-  "h": "c027aeb62b"
+  "h": "1bc4ecc7cb"
  },
  "keynes-11": {
   "src": "audio/keynes-11.mp3",
@@ -1760,7 +1767,7 @@ window.AUDIO_MANIFEST = {
  },
  "keynes-14": {
   "src": "audio/keynes-14.mp3",
-  "dur": 8.0,
+  "dur": 8,
   "kind": "guide",
   "who": "해설",
   "h": "195726146e"
@@ -1781,17 +1788,17 @@ window.AUDIO_MANIFEST = {
  },
  "hayek-2": {
   "src": "audio/hayek-2.mp3",
-  "dur": 8.8,
+  "dur": 8.3,
   "kind": "guide",
   "who": "해설",
-  "h": "43778d178d"
+  "h": "bb8da9eb37"
  },
  "hayek-3": {
   "src": "audio/hayek-3.mp3",
-  "dur": 8.6,
+  "dur": 13.5,
   "kind": "guide",
   "who": "해설",
-  "h": "0950f35789"
+  "h": "bfd1095ce0"
  },
  "hayek-4": {
   "src": "audio/hayek-4.mp3",
@@ -1816,10 +1823,10 @@ window.AUDIO_MANIFEST = {
  },
  "hayek-7": {
   "src": "audio/hayek-7.mp3",
-  "dur": 13.5,
+  "dur": 15.8,
   "kind": "guide",
   "who": "해설",
-  "h": "67d7b2a4f9"
+  "h": "2d5400f724"
  },
  "hayek-8": {
   "src": "audio/hayek-8.mp3",
@@ -1844,7 +1851,7 @@ window.AUDIO_MANIFEST = {
  },
  "hayek-11": {
   "src": "audio/hayek-11.mp3",
-  "dur": 12.0,
+  "dur": 12,
   "kind": "guide",
   "who": "해설",
   "h": "c23cab5fd0"
@@ -1921,7 +1928,7 @@ window.AUDIO_MANIFEST = {
  },
  "dispute-mengzi-xuan-4": {
   "src": "audio/dispute-mengzi-xuan-4.mp3",
-  "dur": 4.0,
+  "dur": 4,
   "kind": "dispute",
   "who": "맹자",
   "h": "a12a97341c"
@@ -2278,7 +2285,7 @@ window.AUDIO_MANIFEST = {
  },
  "dispute-macintyre-liberals-4": {
   "src": "audio/dispute-macintyre-liberals-4.mp3",
-  "dur": 3.0,
+  "dur": 3,
   "kind": "dispute",
   "who": "매킨타이어",
   "h": "fd0cb87d30"
@@ -2292,7 +2299,7 @@ window.AUDIO_MANIFEST = {
  },
  "dispute-smith-marx-0": {
   "src": "audio/dispute-smith-marx-0.mp3",
-  "dur": 11.0,
+  "dur": 11,
   "kind": "guide",
   "who": "해설",
   "h": "11279ea139"
